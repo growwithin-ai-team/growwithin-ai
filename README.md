@@ -14,6 +14,8 @@ GrowWithin AI is an Alpha workforce development application that matches employe
 - GitHub Actions continuous integration
 - React interface for entering employee skills and viewing results
 - Responsive layout with loading, validation, and error messages
+- Career Readiness Score: a percentage-based score that measures how closely an employee's skills match the requirements of a career opportunity.
+- Personalized 30/60/90-Day Learning Roadmaps: structured development plans that identify actions to improve missing and unverified skills.
 
 ## Technology Stack
 
