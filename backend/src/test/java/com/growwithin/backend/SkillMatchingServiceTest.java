@@ -25,4 +25,26 @@ class SkillMatchingServiceTest {
         assertEquals(List.of("Git"), result.unverifiedSkills());
         assertEquals("GROWTH_OPPORTUNITY", result.readiness());
     }
+
+    @Test
+    void calculatesCareerReadinessScore() {
+        var matches = service.match(List.of(
+                new EmployeeSkill(
+                        "Java",
+                        EmployeeSkill.VerificationStatus.VERIFIED
+                ),
+                new EmployeeSkill(
+                        "Git",
+                        EmployeeSkill.VerificationStatus.UNVERIFIED
+                )
+        ));
+
+        var softwareEngineer = matches.stream()
+                .filter(match -> match.opportunityId()
+                        .equals("software-engineer"))
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(50, softwareEngineer.readinessScore());
+    }
 }
