@@ -47,4 +47,53 @@ class SkillMatchingServiceTest {
 
         assertEquals(50, softwareEngineer.readinessScore());
     }
+
+    @Test
+    void scoresAllVerifiedSkillsAs100Percent() {
+        OpportunityMatch match = new OpportunityMatch(
+                "test", "Test", "READY_NOW",
+                List.of("Java", "Git", "REST APIs"),
+                List.of(),
+                List.of()
+        );
+
+        assertEquals(100, match.readinessScore());
+    }
+
+    @Test
+    void scoresAllUnverifiedSkillsAs50Percent() {
+        OpportunityMatch match = new OpportunityMatch(
+                "test", "Test", "GROWTH_OPPORTUNITY",
+                List.of(),
+                List.of(),
+                List.of("Java", "Git", "REST APIs")
+        );
+
+        assertEquals(50, match.readinessScore());
+    }
+
+    @Test
+    void scoresAllMissingSkillsAsZeroPercent() {
+        OpportunityMatch match = new OpportunityMatch(
+                "test", "Test", "GROWTH_OPPORTUNITY",
+                List.of(),
+                List.of("Java", "Git", "REST APIs"),
+                List.of()
+        );
+
+        assertEquals(0, match.readinessScore());
+    }
+
+    @Test
+    void scoresEmptySkillListsAsZeroPercent() {
+        OpportunityMatch match = new OpportunityMatch(
+                "test", "Test", "GROWTH_OPPORTUNITY",
+                List.of(),
+                List.of(),
+                List.of()
+        );
+
+        assertEquals(0, match.readinessScore());
+    }
+
 }
