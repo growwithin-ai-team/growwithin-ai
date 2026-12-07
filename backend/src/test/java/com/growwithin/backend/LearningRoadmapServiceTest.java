@@ -88,5 +88,25 @@ class LearningRoadmapServiceTest {
         }
     }
 
+
+    @Test
+    void providesActionableStepsForSingleMissingSkill() {
+        OpportunityMatch match = new OpportunityMatch(
+                "software-engineer",
+                "Software Engineer",
+                "GROWTH_OPPORTUNITY",
+                List.of("Java"),
+                List.of("REST APIs"),
+                List.of()
+        );
+
+        List<RoadmapStep> roadmap = service.generateRoadmap(match);
+
+        assertEquals(3, roadmap.size());
+        assertTrue(roadmap.get(0).action().contains("Learn the fundamentals of REST APIs"));
+        assertTrue(roadmap.get(1).action().contains("hands-on exercises using REST APIs"));
+        assertTrue(roadmap.get(2).action().contains("portfolio project"));
+    }
+
 }
 
