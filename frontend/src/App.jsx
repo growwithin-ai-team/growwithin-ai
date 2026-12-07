@@ -193,6 +193,19 @@ export default function App() {
           {result.matches.map(match => (
             <article key={match.opportunityId}>
               <h3>{match.title}</h3>
+              {typeof match.readinessScore === 'number' && (
+                <div className="readiness-score">
+                  <p>
+                    <strong>Career Readiness Score:</strong>{' '}
+                    {match.readinessScore}%
+                  </p>
+                  <progress
+                    value={match.readinessScore}
+                    max="100"
+                    aria-label={`Career readiness for ${match.title}`}
+                  />
+                </div>
+              )}
               <p>
                 <strong>Readiness:</strong>{' '}
                 {match.readiness.replaceAll('_', ' ')}
@@ -209,6 +222,19 @@ export default function App() {
                 <strong>Unverified skills:</strong>{' '}
                 {displaySkills(match.unverifiedSkills)}
               </p>
+              {(result.learningRoadmaps?.[match.opportunityId]?.length ?? 0) > 0 && (
+                <div className="learning-roadmap">
+                  <h4>Your 30/60/90-Day Learning Roadmap</h4>
+                  <div className="roadmap-steps">
+                    {result.learningRoadmaps[match.opportunityId].map((step, index) => (
+                      <div className="roadmap-step" key={`${step.period}-${index}`}>
+                        <strong>{step.period}</strong>
+                        <p>{step.action}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </article>
           ))}
 
