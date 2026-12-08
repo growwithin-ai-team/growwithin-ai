@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OpportunityMatch.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.growwithin.backend</a> &gt; <span class="el_source">OpportunityMatch.java</span></div><h1>OpportunityMatch.java</h1><pre class="source lang-java linenums">
+package com.growwithin.backend;
+
+import java.util.List;
+
+<span class="fc" id="L6">public record OpportunityMatch(</span>
+        String opportunityId,
+        String title,
+        String readiness,
+        List&lt;String&gt; matchingSkills,
+        List&lt;String&gt; missingSkills,
+        List&lt;String&gt; unverifiedSkills,
+        int readinessScore
+) {
+    public OpportunityMatch(
+            String opportunityId,
+            String title,
+            String readiness,
+            List&lt;String&gt; matchingSkills,
+            List&lt;String&gt; missingSkills,
+            List&lt;String&gt; unverifiedSkills
+    ) {
+<span class="fc" id="L23">        this(</span>
+                opportunityId,
+                title,
+                readiness,
+                matchingSkills,
+                missingSkills,
+                unverifiedSkills,
+<span class="fc" id="L30">                calculateScore(</span>
+                        matchingSkills,
+                        missingSkills,
+                        unverifiedSkills
+                )
+        );
+<span class="fc" id="L36">    }</span>
+
+    private static int calculateScore(
+            List&lt;String&gt; matching,
+            List&lt;String&gt; missing,
+            List&lt;String&gt; unverified
+    ) {
+<span class="fc" id="L43">        int total = matching.size()</span>
+<span class="fc" id="L44">                + missing.size()</span>
+<span class="fc" id="L45">                + unverified.size();</span>
+
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (total == 0) {</span>
+<span class="fc" id="L48">            return 0;</span>
+        }
+
+<span class="fc" id="L51">        double earnedPoints =</span>
+<span class="fc" id="L52">                matching.size() + unverified.size() * 0.5;</span>
+
+<span class="fc" id="L54">        return (int) Math.round(earnedPoints / total * 100);</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LearningRoadmapService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.growwithin.backend</a> &gt; <span class="el_source">LearningRoadmapService.java</span></div><h1>LearningRoadmapService.java</h1><pre class="source lang-java linenums">package com.growwithin.backend;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Service;
+
+@Service
+<span class="fc" id="L8">public class LearningRoadmapService {</span>
+
+    public List&lt;RoadmapStep&gt; generateRoadmap(
+            OpportunityMatch match) {
+
+<span class="fc" id="L13">        List&lt;String&gt; missing = match.missingSkills();</span>
+<span class="fc" id="L14">        List&lt;String&gt; unverified = match.unverifiedSkills();</span>
+
+<span class="pc bpc" id="L16" title="1 of 4 branches missed.">        if (missing.isEmpty() &amp;&amp; unverified.isEmpty()) {</span>
+<span class="fc" id="L17">            return List.of(</span>
+                    new RoadmapStep(
+                            &quot;Days 1-30&quot;,
+                            &quot;Maintain and strengthen existing skills&quot;),
+                    new RoadmapStep(
+                            &quot;Days 31-60&quot;,
+                            &quot;Build a portfolio project&quot;),
+                    new RoadmapStep(
+                            &quot;Days 61-90&quot;,
+                            &quot;Prepare for advanced career opportunities&quot;)
+            );
+        }
+
+<span class="fc" id="L30">        String[] periods = {</span>
+                &quot;Days 1-30&quot;,
+                &quot;Days 31-60&quot;,
+                &quot;Days 61-90&quot;
+        };
+
+<span class="fc" id="L36">        List&lt;List&lt;String&gt;&gt; actions = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int i = 0; i &lt; periods.length; i++) {</span>
+<span class="fc" id="L39">            actions.add(new ArrayList&lt;&gt;());</span>
+        }
+
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (String skill : missing) {</span>
+<span class="fc" id="L43">            actions.get(0).add(</span>
+                    &quot;Learn the fundamentals of &quot; + skill);
+<span class="fc" id="L45">            actions.get(1).add(</span>
+                    &quot;Complete hands-on exercises using &quot; + skill);
+<span class="fc" id="L47">            actions.get(2).add(</span>
+                    &quot;Demonstrate &quot; + skill
+                    + &quot; in a documented portfolio project&quot;);
+<span class="fc" id="L50">        }</span>
+
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (String skill : unverified) {</span>
+<span class="fc" id="L53">            actions.get(0).add(</span>
+                    &quot;Validate your &quot; + skill
+                    + &quot; skills through a practical assessment&quot;);
+<span class="fc" id="L56">            actions.get(1).add(</span>
+                    &quot;Apply &quot; + skill + &quot; in a real-world task&quot;);
+<span class="fc" id="L58">            actions.get(2).add(</span>
+                    &quot;Document evidence of your &quot; + skill
+                    + &quot; skills in your portfolio&quot;);
+<span class="fc" id="L61">        }</span>
+
+<span class="fc" id="L63">        String[] fallbackActions = {</span>
+                &quot;Review the requirements for your target role&quot;,
+                &quot;Build a practical project demonstrating your skills&quot;,
+                &quot;Document your achievements and prepare for interviews&quot;
+        };
+
+<span class="fc" id="L69">        List&lt;RoadmapStep&gt; roadmap = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int i = 0; i &lt; periods.length; i++) {</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            String action = actions.get(i).isEmpty()</span>
+<span class="nc" id="L73">                    ? fallbackActions[i]</span>
+<span class="fc" id="L74">                    : String.join(&quot;; &quot;, actions.get(i));</span>
+
+<span class="fc" id="L76">            roadmap.add(new RoadmapStep(periods[i], action));</span>
+        }
+
+<span class="fc" id="L79">        return roadmap;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
