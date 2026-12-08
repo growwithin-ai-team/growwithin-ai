@@ -75,7 +75,7 @@ Testing areas include:
 
 ## 4. Functional Test Plan
 
-The following test cases define expected application behavior. Final execution results should be recorded using the integrated application.
+The following test scenarios define the expected behavior of the application's core functionality. Verified automated test results and code coverage measurements are presented in Sections 10 and 11.
 
 | Test ID | Test Scenario | Expected Result |
 | --- | --- | --- |
@@ -102,7 +102,9 @@ The following test cases define expected application behavior. Final execution r
 
 ## 5. Frontend Testing
 
-Frontend verification focuses on correct application behavior and presentation of backend results.
+The following functional test scenarios define expected frontend behavior, including employee skill entry, presentation of career recommendations, learning roadmap displays, and error handling.
+
+Automated frontend verification includes dependency installation, ESLint analysis, and production build validation through GitHub Actions. The frontend workflow completed successfully.
 
 | Test ID | Test Scenario | Expected Result |
 | --- | --- | --- |
@@ -120,25 +122,15 @@ Frontend verification focuses on correct application behavior and presentation o
 
 ## 6. AI Recommendation Quality Evaluation
 
-AI-generated career recommendations should be evaluated using fictional employee profiles and the following criteria:
+The evaluation criteria for AI-generated career recommendations include relevance, accuracy, opportunity alignment, fairness, consistency, and responsible use.
 
-| Criterion | Evaluation |
-| --- | --- |
-| Relevance | Recommendations relate to the submitted employee skills. |
-| Accuracy | Recommendations accurately reflect identified skill gaps. |
-| Opportunity alignment | Recommendations align with available career opportunities. |
-| Fairness | Recommendations distinguish missing skills from unverified skills. |
-| Consistency | Recommendations remain aligned with deterministic matching results. |
-| Responsible use | Recommendations provide guidance rather than independent employment decisions. |
+Live Gemini integration testing produced AI-generated recommendations for four of five requests. The remaining request successfully returned fallback advice. All five requests returned HTTP 200.
 
-The original project plan established the following evaluation targets:
+Deterministic skill matching and learning roadmap generation reduce reliance on AI-generated content and provide consistent career development results independently of external AI service availability.
 
-- Evaluate ten fictional employee profiles.
-- Identify reasonable primary recommendations for at least eight of the ten profiles.
-- Correctly identify expected missing skills for at least eight of the ten profiles.
-- Ensure recommended opportunities and training resources align with the approved catalog.
+The original project acceptance criteria established a target of relevant primary recommendations and accurate skill gap identification for at least eight of ten fictional employee profiles.
 
-These targets represent planned acceptance criteria rather than measured final results.
+The completed API tests verified live AI integration and fallback availability. Recommendation accuracy and fairness across a broader population were not independently established by these tests.
 
 ## 7. Peer Review and Test Refinement
 
@@ -196,52 +188,77 @@ npm audit
 
 Dependency audit findings should be documented separately from functional test results.
 
-## 10. Reported Automated Test Results
+## 10. Final Automated Test Results
 
-| Development Stage | Tests Reported Passing |
-| --- | --- |
+Final backend testing was conducted on December 8, 2026, following the integration of the latest career readiness, learning roadmap, and frontend CI improvements.
+
+| Metric | Result |
+| --- | ---: |
+| Tests executed | 14 |
+| Tests passed | 14 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Test pass rate | 100% |
+| Build and coverage execution time | 23.129 seconds |
+| Build status | SUCCESS |
+
+### Test Results by Development Stage
+
+| Development Stage | Passing Tests |
+| --- | ---: |
 | Career development refinement, PR #9 | 13 |
-| Subsequent learning roadmap enhancement | 14 |
+| Final integrated application | 14 |
 
-PR #9 reported zero failures and zero errors.
+The final integrated application passed all automated backend tests.
 
-The subsequent roadmap enhancement introduced an additional test for progressive development activities.
+### Supporting Evidence
 
-These results were reported through the development and pull request process. Final test results should be collected from the integrated release.
+- [GitHub Actions Backend Test Results](evidence/03-backend-test-results.png)
+- [Final Backend Test Results](evidence/06-final-backend-test-results.png)
 
 ## 11. Code Coverage Reporting
 
-Code coverage measures the extent to which automated tests execute application source code.
+Backend code coverage was measured using JaCoCo version 0.8.13.
 
-The final coverage report should include available measurements for:
+### Coverage Results
 
-- Instruction coverage
-- Line coverage
-- Branch coverage
-- Method coverage
-- Class coverage
+| Coverage Metric | Covered | Total | Coverage |
+| --- | ---: | ---: | ---: |
+| Instructions | 682 | 776 | 87.9% |
+| Branches | 27 | 38 | 71.1% |
+| Lines | 138 | 162 | 85.2% |
+| Methods | 25 | 29 | 86.2% |
+| Classes | 13 | 13 | 100% |
 
-JaCoCo can be used with Maven to generate Java code coverage reports.
+The automated tests exercised all 13 backend classes. Instruction, branch, line, and method coverage demonstrate that substantial portions of the backend implementation were exercised during testing.
 
-Passing automated tests does not independently establish a code coverage percentage.
+Remaining uncovered instructions and branches represent opportunities for additional testing in future development cycles.
 
-Actual coverage measurements must be obtained from an executed coverage report.
+The 100% test pass rate represents successful test execution and should not be interpreted as 100% source code coverage.
 
-## 12. Final Release Test Evidence
+### Reproducing the Coverage Report
 
-The final testing evidence should include:
+From the backend directory using Git Bash:
 
-- Maven automated test execution results.
-- Code coverage report.
-- GitHub Actions workflow results.
-- Frontend build results.
-- Frontend lint results.
-- Dependency audit results.
-- API request and response examples.
-- Functional application screenshots.
-- AI recommendation and fallback testing results.
+```bash
+./mvnw clean org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report
+```
 
-## 13. Testing Limitations
+The generated report is available locally at:
+
+`backend/target/site/jacoco/index.html`
+
+### Supporting Evidence
+
+- [Backend Code Coverage Summary](evidence/07-backend-code-coverage.png)
+- [Individual Class Coverage](evidence/08-backend-class-coverage.png)
+- [Complete JaCoCo Coverage Report](evidence/backend-coverage-report/index.html)
+
+The complete generated report is preserved within the repository. For interactive navigation, download or clone the repository and open the report locally in a web browser.
+
+
+## 12. Testing Limitations
 
 The current testing scope uses fictional employee information and sample career opportunities.
 

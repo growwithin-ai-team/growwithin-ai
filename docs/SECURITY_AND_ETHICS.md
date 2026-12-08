@@ -33,17 +33,13 @@ Rate limiting and additional request restrictions remain recommended security im
 
 ## 4. Dependency Security
 
-Previous frontend dependency audits identified five high-severity vulnerabilities involving Vite and picomatch.
+An earlier frontend dependency audit identified five high-severity vulnerabilities involving Vite and picomatch.
 
-These findings were documented as technical debt. Current vulnerability status must be established through an updated dependency audit.
+Dependency security was identified as an area of technical debt during development. Remediation requires dependency updates, compatibility verification, and regression testing.
 
-From the frontend directory:
+The earlier findings are historical results and do not establish the current vulnerability status of the integrated application.
 
-```bash
-npm audit
-```
-
-Dependency updates should be followed by build, lint, and functional testing.
+Dependency security is addressed further in the [Technical Debt Documentation](TECHNICAL_DEBT.md).
 
 ## 5. Ethical Considerations
 

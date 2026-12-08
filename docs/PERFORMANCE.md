@@ -27,7 +27,7 @@ Performance testing is conducted using the locally integrated application.
 
 | Component | Configuration |
 | --- | --- |
-| Backend | Java 21 and Spring Boot 4 |
+| Backend | Java 23.0.1 and Spring Boot 4.1.2 |
 | Backend build management | Maven |
 | Frontend | React and Vite |
 | Frontend tooling | Node.js 24 LTS and npm |
@@ -125,94 +125,104 @@ The same AI-assisted endpoint can be tested with the backend started without a G
 
 The response should contain `aiGenerated` set to false while preserving the remaining application results.
 
-Fallback response times should be recorded separately from successful live AI requests.
+Fallback response times were measured separately from successful live AI requests.
 
 Testing without an API key verifies the missing-configuration fallback path. Testing external service timeouts or failures requires separate test scenarios.
 
 ## 8. Benchmark Methodology
 
-Use the following procedure when conducting API performance measurements:
+Performance testing was conducted on December 8, 2026, using the locally integrated application and cURL.
 
-1. Start the backend application.
-2. Send preliminary requests to allow the application to initialize.
-3. Submit the same fictional employee profile for comparable tests.
-4. Execute each benchmark scenario five times.
-5. Record the HTTP response status and response time.
-6. Verify that the returned response contains the expected application results.
-7. Calculate the average, minimum, and maximum response times.
-8. Compare the measurements against the established performance objectives.
+The same fictional employee profile was submitted across three benchmark scenarios:
 
-Record unsuccessful requests separately rather than treating them as successful performance measurements.
+- Standard deterministic skill matching.
+- AI-assisted matching with Gemini configured.
+- AI fallback without Gemini configuration.
+
+Five sequential requests were executed for each scenario, producing 15 recorded API requests.
+
+HTTP response codes and total request durations were recorded. AI-assisted responses were also evaluated using the `aiGenerated` response property to distinguish live Gemini recommendations from fallback advice.
+
+Minimum, maximum, and average response times were calculated and compared against the original project performance objectives.
 
 ## 9. API Benchmark Results
 
+Performance benchmarks were conducted on December 8, 2026, using the locally integrated application, cURL, and fictional employee skills.
+
 ### Individual Measurements
 
-| Run | Standard Matching | Live AI Advice | AI Fallback |
-| --- | --- | --- | --- |
-| 1 | Pending | Pending | Pending |
-| 2 | Pending | Pending | Pending |
-| 3 | Pending | Pending | Pending |
-| 4 | Pending | Pending | Pending |
-| 5 | Pending | Pending | Pending |
+| Run | Standard Matching | AI-Assisted Matching | AI Fallback |
+| --- | ---: | ---: | ---: |
+| 1 | 0.215906 s | 1.468782 s | 0.037701 s |
+| 2 | 0.028582 s | 9.083433 s | 0.004008 s |
+| 3 | 0.003518 s | 1.123860 s (Fallback) | 0.027978 s |
+| 4 | 0.027673 s | 5.987942 s | 0.018678 s |
+| 5 | 0.014029 s | 8.880173 s | 0.022726 s |
 
-All response times should be recorded in seconds.
+All 15 API requests returned HTTP 200.
 
 ### Performance Summary
 
 | Benchmark | Minimum | Maximum | Average | Target | Status |
-| --- | --- | --- | --- | --- | --- |
-| Standard skill matching | Pending | Pending | Pending | 2 seconds | Pending |
-| AI-assisted matching | Pending | Pending | Pending | 10 seconds | Pending |
-| AI fallback | Pending | Pending | Pending | Core functionality preserved | Pending |
+| --- | ---: | ---: | ---: | --- | --- |
+| Standard matching | 0.003518 s | 0.215906 s | 0.057942 s | 2 seconds | Met |
+| Live AI matching | 1.468782 s | 9.083433 s | 6.355083 s | 10 seconds | Met |
+| AI fallback | 0.004008 s | 0.037701 s | 0.022218 s | Successful fallback response | Met |
 
-Final measurements must be obtained from actual benchmark execution.
+The live AI summary excludes the request that returned fallback advice.
+
+### Reliability Results
+
+| Metric | Result |
+| --- | --- |
+| Successful API requests | 15 of 15 |
+| HTTP request success rate | 100% |
+| Standard matching requests within target | 5 of 5 |
+| AI-assisted requests within target | 5 of 5 |
+| Successful live AI generations | 4 of 5 |
+| Live AI generation rate | 80% |
+| Dedicated fallback requests returning HTTP 200 | 5 of 5 |
+| Backend startup time | 1.984 seconds |
+
+### Analysis
+
+Standard skill matching consistently completed within the established two-second performance target.
+
+Live Gemini recommendations introduced additional processing time, with an average response time of approximately 6.36 seconds. All AI-assisted requests completed within the ten-second performance target, including the request that returned fallback advice.
+
+The application maintained successful API responses when live AI advice was unavailable. The cause of the fallback during live AI testing was not established.
+
+These results demonstrate local application responsiveness and successful fallback response handling under the tested conditions. They do not establish production scalability or recommendation accuracy.
+
+### Supporting Evidence
+
+- [Backend Startup](evidence/09-backend-startup.png)
+- [Standard API Performance](evidence/10-standard-api-performance.png)
+- [AI Fallback Performance](evidence/11-ai-fallback-performance.png)
+- [Live AI Performance](evidence/12-live-ai-performance.png)
+
 
 ## 10. Frontend Performance
 
-Frontend performance testing evaluates application loading, responsiveness, and presentation of API results.
+The frontend CI workflow successfully completed dependency installation, lint analysis, and production build validation in 13 seconds.
 
-Browser Developer Tools can be used to examine:
+The frontend build step completed in approximately one second within the GitHub Actions environment.
 
-- Initial page loading time
-- API request duration
-- Network activity
-- Frontend resource loading
-- JavaScript errors
-- Results rendering
+These measurements represent build pipeline efficiency rather than browser rendering or end-user response times.
 
-The frontend production build can be generated using:
-
-```bash
-cd frontend
-npm run build
-```
-
-Build duration and generated asset sizes may be recorded as supplemental performance evidence.
+[Frontend Build and Lint Results](evidence/05-frontend-build-and-lint.png)
 
 ## 11. AI Recommendation Quality
 
-The quality of AI-generated recommendations is evaluated separately from response speed.
+Live Gemini integration testing produced AI-generated career recommendations for four of five requests, resulting in an 80% live AI generation rate and a 100% HTTP request success rate.
 
-Ten fictional employee profiles should be evaluated against the following criteria:
+The remaining request returned fallback advice.
 
-- Relevance to employee skills
-- Alignment with available career opportunities
-- Accuracy in identifying skill gaps
-- Appropriate treatment of verified and unverified skills
-- Consistency with deterministic application results
-- Suitability for responsible career development guidance
+These measurements establish successful AI integration and fallback availability under the tested conditions. They do not establish recommendation accuracy, relevance, or fairness across different employee profiles.
 
-### Evaluation Results
+The original recommendation quality objectives remain documented in the project acceptance criteria and testing documentation.
 
-| Metric | Target | Actual Result |
-| --- | --- | --- |
-| Relevant primary recommendations | 8 out of 10 | Pending |
-| Accurate identification of missing skills | 8 out of 10 | Pending |
-| Valid structured AI responses | 90% | Pending |
-| Alignment with available opportunities | 100% | Pending |
-
-The original project plan also established alignment with approved training resources as a quality objective. Evaluation should account for the training resource functionality available in the final implementation.
+[AI-Assisted Performance Results](evidence/12-live-ai-performance.png)
 
 ## 12. Performance-Related Architectural Decisions
 
@@ -255,19 +265,6 @@ The following areas require additional testing before production deployment:
 
 The current prototype does not establish enterprise-scale performance or production readiness.
 
-## 14. Supporting Evidence
-
-Performance evidence should include:
-
-- Postman or cURL response time measurements
-- Successful API response examples
-- Live Gemini response measurements
-- AI fallback response measurements
-- Browser network performance results
-- Frontend build results
-- Completed benchmark tables
-
-Supporting measurements and screenshots should correspond to the final integrated application.
 
 ## Related Documentation
 

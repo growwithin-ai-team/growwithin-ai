@@ -1,0 +1,14 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+backend,com.growwithin.backend,BackendApplication,5,3,0,0,2,1,1,1,1,1
+backend,com.growwithin.backend,MatchRequest,0,6,0,0,0,1,0,1,0,1
+backend,com.growwithin.backend,SkillMatchingService.Opportunity,0,12,0,0,0,1,0,1,0,1
+backend,com.growwithin.backend,RoadmapStep,0,9,0,0,0,1,0,1,0,1
+backend,com.growwithin.backend,EmployeeSkill.VerificationStatus,0,15,0,0,0,3,0,1,0,1
+backend,com.growwithin.backend,AiCareerAdviceService,74,150,6,4,19,44,6,5,2,4
+backend,com.growwithin.backend,OpportunityMatch,0,69,0,2,0,12,0,4,0,3
+backend,com.growwithin.backend,AiAdvice,0,12,0,0,0,1,0,1,0,1
+backend,com.growwithin.backend,EmployeeSkill,0,9,0,0,0,1,0,1,0,1
+backend,com.growwithin.backend,MatchController,6,45,0,0,1,14,1,2,1,2
+backend,com.growwithin.backend,CareerPlanResponse,0,12,0,0,0,1,0,1,0,1
+backend,com.growwithin.backend,SkillMatchingService,5,153,3,9,1,32,2,10,0,6
+backend,com.growwithin.backend,LearningRoadmapService,4,187,2,12,1,26,2,7,0,2

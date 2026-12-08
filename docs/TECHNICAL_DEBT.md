@@ -23,7 +23,7 @@ The team prioritized issues affecting functionality, reliability, and applicatio
 
 | Issue | Priority | Recommended Mitigation |
 | --- | --- | --- |
-| Previously identified dependency vulnerabilities | High | Run an updated dependency audit, remediate applicable vulnerabilities, and repeat testing. |
+| Previously identified dependency vulnerabilities | High | Remediate applicable vulnerabilities through dependency updates and regression testing. |
 | AI endpoint susceptible to excessive requests | High | Implement rate limiting and request size restrictions. |
 | Manually selected skill verification statuses | Medium | Introduce independent credential verification. |
 | Limited sample opportunity data | Medium | Expand the opportunity catalog and integrate validated organizational data. |
@@ -36,16 +36,13 @@ Priority classifications reflect proposed development priorities rather than mea
 
 ## 4. Dependency Vulnerabilities
 
-Frontend dependency testing previously identified five high-severity vulnerabilities involving Vite and picomatch.
+An earlier frontend dependency audit identified five high-severity vulnerabilities involving Vite and picomatch.
 
-The current status of these findings must be established through an updated dependency audit.
+These findings were documented as technical debt because dependency vulnerabilities can affect application security and reliability.
 
-```bash
-cd frontend
-npm audit
-```
+Dependency remediation involves evaluating available updates, verifying compatibility, and conducting regression testing to prevent changes from introducing functional issues.
 
-Dependency remediation should include compatibility checks, frontend builds, lint checks, and functional testing.
+Resolution of the previously identified vulnerabilities has not been verified.
 
 ## 5. Peer Review and Refinement
 

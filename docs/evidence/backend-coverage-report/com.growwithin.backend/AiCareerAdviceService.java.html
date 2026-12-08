@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AiCareerAdviceService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.growwithin.backend</a> &gt; <span class="el_source">AiCareerAdviceService.java</span></div><h1>AiCareerAdviceService.java</h1><pre class="source lang-java linenums">package com.growwithin.backend;
+
+import tools.jackson.databind.JsonNode;
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
+
+@Service
+public class AiCareerAdviceService {
+
+    private static final String GEMINI_BASE_URL =
+            &quot;https://generativelanguage.googleapis.com&quot;;
+
+<span class="fc" id="L23">    private static final System.Logger LOGGER =</span>
+<span class="fc" id="L24">            System.getLogger(AiCareerAdviceService.class.getName());</span>
+
+    private final RestClient restClient;
+    private final String apiKey;
+    private final String model;
+
+    public AiCareerAdviceService(
+            @Value(&quot;${ai.gemini.api-key:}&quot;) String apiKey,
+<span class="fc" id="L32">            @Value(&quot;${ai.gemini.model:gemini-3.5-flash-lite}&quot;) String model) {</span>
+
+<span class="fc" id="L34">        var httpClient = HttpClient.newBuilder()</span>
+<span class="fc" id="L35">                .connectTimeout(Duration.ofSeconds(5))</span>
+<span class="fc" id="L36">                .build();</span>
+
+<span class="fc" id="L38">        var requestFactory = new JdkClientHttpRequestFactory(httpClient);</span>
+<span class="fc" id="L39">        requestFactory.setReadTimeout(Duration.ofSeconds(10));</span>
+
+<span class="fc" id="L41">        this.restClient = RestClient.builder()</span>
+<span class="fc" id="L42">                .baseUrl(GEMINI_BASE_URL)</span>
+<span class="fc" id="L43">                .requestFactory(requestFactory)</span>
+<span class="fc" id="L44">                .build();</span>
+
+<span class="fc" id="L46">        this.apiKey = apiKey;</span>
+<span class="fc" id="L47">        this.model = model;</span>
+<span class="fc" id="L48">    }</span>
+
+    public AiAdvice generateAdvice(
+            List&lt;EmployeeSkill&gt; employeeSkills,
+            List&lt;OpportunityMatch&gt; matches) {
+
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">        if (apiKey == null || apiKey.isBlank()) {</span>
+<span class="fc" id="L55">            return new AiAdvice(</span>
+                    &quot;AI recommendation is not configured. &quot;
+                            + &quot;Set GEMINI_API_KEY to enable it.&quot;,
+                    model,
+                    false
+            );
+        }
+
+<span class="fc" id="L63">        String prompt = buildPrompt(employeeSkills, matches);</span>
+
+<span class="fc" id="L65">        Map&lt;String, Object&gt; requestBody = Map.of(</span>
+<span class="fc" id="L66">                &quot;contents&quot;, List.of(</span>
+<span class="fc" id="L67">                        Map.of(</span>
+<span class="fc" id="L68">                                &quot;parts&quot;, List.of(</span>
+<span class="fc" id="L69">                                        Map.of(&quot;text&quot;, prompt)</span>
+                                )
+                        )
+                )
+        );
+
+        try {
+<span class="fc" id="L76">            JsonNode response = restClient.post()</span>
+<span class="fc" id="L77">                    .uri(&quot;/v1beta/models/{model}:generateContent&quot;, model)</span>
+<span class="fc" id="L78">                    .header(&quot;x-goog-api-key&quot;, apiKey)</span>
+<span class="fc" id="L79">                    .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L80">                    .body(requestBody)</span>
+<span class="fc" id="L81">                    .retrieve()</span>
+<span class="nc" id="L82">                    .body(JsonNode.class);</span>
+
+<span class="nc bnc" id="L84" title="All 2 branches missed.">            String recommendation = response == null</span>
+<span class="nc" id="L85">                    ? &quot;&quot;</span>
+<span class="nc" id="L86">                    : response.path(&quot;candidates&quot;)</span>
+<span class="nc" id="L87">                            .path(0)</span>
+<span class="nc" id="L88">                            .path(&quot;content&quot;)</span>
+<span class="nc" id="L89">                            .path(&quot;parts&quot;)</span>
+<span class="nc" id="L90">                            .path(0)</span>
+<span class="nc" id="L91">                            .path(&quot;text&quot;)</span>
+<span class="nc" id="L92">                            .asText(&quot;&quot;);</span>
+
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            if (recommendation.isBlank()) {</span>
+<span class="nc" id="L95">                return new AiAdvice(</span>
+                        &quot;The AI service returned an empty recommendation.&quot;,
+                        model,
+                        false
+                );
+            }
+
+<span class="nc" id="L102">            return new AiAdvice(recommendation.trim(), model, true);</span>
+
+<span class="fc" id="L104">        } catch (RestClientException exception) {</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">            if (exception instanceof RestClientResponseException responseError) {</span>
+<span class="nc" id="L106">                LOGGER.log(</span>
+                        System.Logger.Level.WARNING,
+                        &quot;Gemini request failed with HTTP status: &quot;
+<span class="nc" id="L109">                                + responseError.getStatusCode().value()</span>
+                );
+            } else {
+<span class="fc" id="L112">                LOGGER.log(</span>
+                        System.Logger.Level.WARNING,
+                        &quot;Gemini request failed. Error type: &quot;
+<span class="fc" id="L115">                                + exception.getClass().getSimpleName()</span>
+                                + &quot;; cause: &quot;
+<span class="fc" id="L117">                                + exception.getMostSpecificCause()</span>
+<span class="fc" id="L118">                                        .getClass().getSimpleName()</span>
+                );
+            }
+
+<span class="fc" id="L122">            return new AiAdvice(</span>
+                    &quot;The AI recommendation service is temporarily unavailable.&quot;,
+                    model,
+                    false
+            );
+        }
+    }
+
+    private String buildPrompt(
+            List&lt;EmployeeSkill&gt; employeeSkills,
+            List&lt;OpportunityMatch&gt; matches) {
+
+<span class="fc" id="L134">        String skills = employeeSkills.stream()</span>
+<span class="pc" id="L135">                .map(skill -&gt; skill.name()</span>
+<span class="nc" id="L136">                        + &quot; (&quot; + skill.verificationStatus() + &quot;)&quot;)</span>
+<span class="fc" id="L137">                .collect(Collectors.joining(&quot;, &quot;));</span>
+
+<span class="fc" id="L139">        String opportunities = matches.stream()</span>
+<span class="pc" id="L140">                .map(match -&gt; match.title()</span>
+<span class="nc" id="L141">                        + &quot;; matching skills: &quot; + match.matchingSkills()</span>
+<span class="nc" id="L142">                        + &quot;; missing skills: &quot; + match.missingSkills()</span>
+<span class="nc" id="L143">                        + &quot;; unverified skills: &quot; + match.unverifiedSkills())</span>
+<span class="fc" id="L144">                .collect(Collectors.joining(&quot;\n&quot;));</span>
+
+<span class="fc" id="L146">        return &quot;&quot;&quot;</span>
+                You are a career development assistant.
+                Review the employee skills and opportunity matches below.
+                Recommend the best opportunity and the next one or two skills
+                the employee should develop.
+                Keep the response professional and limited to three sentences.
+                Do not invent skills that are not shown in the data.
+
+                Employee skills:
+                %s
+
+                Opportunity matches:
+                %s
+<span class="fc" id="L159">                &quot;&quot;&quot;.formatted(skills, opportunities);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

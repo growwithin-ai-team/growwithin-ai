@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SkillMatchingService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.growwithin.backend</a> &gt; <span class="el_source">SkillMatchingService.java</span></div><h1>SkillMatchingService.java</h1><pre class="source lang-java linenums">package com.growwithin.backend;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+@Service
+<span class="fc" id="L12">public class SkillMatchingService {</span>
+<span class="fc" id="L13">    private final List&lt;Opportunity&gt; opportunities = List.of(</span>
+            new Opportunity(&quot;software-engineer&quot;, &quot;Software Engineer&quot;,
+<span class="fc" id="L15">                    List.of(&quot;Java&quot;, &quot;Git&quot;, &quot;REST APIs&quot;)),</span>
+            new Opportunity(&quot;data-analyst&quot;, &quot;Data Analyst&quot;,
+<span class="fc" id="L17">                    List.of(&quot;SQL&quot;, &quot;Python&quot;, &quot;Data Visualization&quot;)),</span>
+            new Opportunity(&quot;project-coordinator&quot;, &quot;Project Coordinator&quot;,
+<span class="fc" id="L19">                    List.of(&quot;Communication&quot;, &quot;Agile&quot;, &quot;Documentation&quot;))</span>
+    );
+
+    public List&lt;OpportunityMatch&gt; match(List&lt;EmployeeSkill&gt; employeeSkills) {
+<span class="fc" id="L23">        Map&lt;String, EmployeeSkill.VerificationStatus&gt; submitted = new HashMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (EmployeeSkill skill : employeeSkills) {</span>
+<span class="fc" id="L26">            submitted.put(normalize(skill.name()), skill.verificationStatus());</span>
+<span class="fc" id="L27">        }</span>
+
+<span class="fc" id="L29">        return opportunities.stream()</span>
+<span class="fc" id="L30">                .map(opportunity -&gt; createMatch(opportunity, submitted))</span>
+<span class="fc" id="L31">                .sorted(Comparator.comparingInt(</span>
+<span class="fc" id="L32">                        (OpportunityMatch match) -&gt; match.matchingSkills().size()</span>
+<span class="fc" id="L33">                ).reversed())</span>
+<span class="fc" id="L34">                .limit(3)</span>
+<span class="fc" id="L35">                .toList();</span>
+    }
+
+    private OpportunityMatch createMatch(
+            Opportunity opportunity,
+            Map&lt;String, EmployeeSkill.VerificationStatus&gt; submitted) {
+
+<span class="fc" id="L42">        List&lt;String&gt; matching = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L43">        List&lt;String&gt; missing = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L44">        List&lt;String&gt; unverified = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (String requiredSkill : opportunity.requiredSkills()) {</span>
+<span class="fc" id="L47">            var status = submitted.get(normalize(requiredSkill));</span>
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (status == EmployeeSkill.VerificationStatus.VERIFIED) {</span>
+<span class="fc" id="L50">                matching.add(requiredSkill);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            } else if (status == EmployeeSkill.VerificationStatus.UNVERIFIED) {</span>
+<span class="fc" id="L52">                unverified.add(requiredSkill);</span>
+            } else {
+<span class="fc" id="L54">                missing.add(requiredSkill);</span>
+            }
+<span class="fc" id="L56">        }</span>
+
+<span class="pc bpc" id="L58" title="3 of 4 branches missed.">        String readiness = missing.isEmpty() &amp;&amp; unverified.isEmpty()</span>
+<span class="nc" id="L59">                ? &quot;READY_NOW&quot;</span>
+<span class="fc" id="L60">                : &quot;GROWTH_OPPORTUNITY&quot;;</span>
+
+<span class="fc" id="L62">        return new OpportunityMatch(</span>
+<span class="fc" id="L63">                opportunity.id(), opportunity.title(), readiness,</span>
+                matching, missing, unverified
+        );
+    }
+
+    private String normalize(String skill) {
+<span class="fc" id="L69">        return skill.trim().toLowerCase();</span>
+    }
+
+<span class="fc" id="L72">    private record Opportunity(</span>
+            String id,
+            String title,
+            List&lt;String&gt; requiredSkills
+    ) {}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
