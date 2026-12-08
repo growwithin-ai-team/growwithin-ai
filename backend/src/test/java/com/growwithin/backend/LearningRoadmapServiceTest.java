@@ -28,7 +28,9 @@ class LearningRoadmapServiceTest {
         assertEquals(3, roadmap.size());
         assertEquals("Days 1-30", roadmap.get(0).period());
         assertTrue(roadmap.get(0).action().contains("REST APIs"));
-        assertTrue(roadmap.get(1).action().contains("Git"));
+        assertTrue(roadmap.stream()
+                .anyMatch(step -> step.action().contains("Git")
+                        && step.action().contains("Validate")));
     }
 
     @Test
@@ -49,5 +51,42 @@ class LearningRoadmapServiceTest {
         assertTrue(roadmap.get(0).action()
                 .contains("Maintain"));
     }
+
+    @Test
+    void includesAllMissingAndUnverifiedSkills() {
+        List<String> missing = List.of(
+                "REST APIs", "SQL", "Docker", "AWS", "React"
+        );
+        List<String> unverified = List.of("Git", "Agile");
+
+        OpportunityMatch match = new OpportunityMatch(
+                "software-engineer",
+                "Software Engineer",
+                "GROWTH_OPPORTUNITY",
+                List.of("Java"),
+                missing,
+                unverified
+        );
+
+        List<RoadmapStep> roadmap =
+                service.generateRoadmap(match);
+
+        assertEquals(3, roadmap.size());
+
+        String allActions = roadmap.stream()
+                .map(RoadmapStep::action)
+                .collect(java.util.stream.Collectors.joining(" "));
+
+        for (String skill : missing) {
+            assertTrue(allActions.contains(skill),
+                    "Missing skill not included: " + skill);
+        }
+
+        for (String skill : unverified) {
+            assertTrue(allActions.contains("Validate your " + skill),
+                    "Unverified skill not included: " + skill);
+        }
+    }
+
 }
 
